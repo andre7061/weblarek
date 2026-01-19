@@ -25,6 +25,13 @@ export interface IBuyer {
   phone: string;
 }
 
+export interface IBuyerValidationErrors {
+  email?: string;
+  address?: string;
+  phone?: string;
+  payment?: string;
+}
+
 export type ProductsResponse = {
   items: IProduct[];
   total?: number;

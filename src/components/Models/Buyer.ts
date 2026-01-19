@@ -1,4 +1,4 @@
-import { IBuyer } from '../../types';
+import { IBuyer, IBuyerValidationErrors } from '../../types';
 
 export class Buyer {
   private buyerData: IBuyer = {
@@ -22,25 +22,49 @@ export class Buyer {
   public getBuyerData(): IBuyer {
     return this.buyerData;
   }
-  public hasValidityEmail(): string | undefined {
-    if (!this.buyerData.email) {
-      return 'Укажите емэйл';
-    }
+  public hasValidityEmail(): string | '' {
+    return !this.buyerData.email || this.buyerData.email.trim() === ''
+      ? 'Укажите емэйл'
+      : '';
   }
-  public hasValidityAddress(): string | undefined {
-    if (!this.buyerData.address) {
-      return 'Укажите адресс';
-    }
+  public hasValidityAddress(): string | '' {
+    return !this.buyerData.address || this.buyerData.address.trim() === ''
+      ? 'Укажите адрес'
+      : '';
   }
-  public hasValidityPhone(): string | undefined {
-    if (!this.buyerData.phone) {
-      return 'Укажите телефон';
-    }
+  public hasValidityPhone(): string | '' {
+    return !this.buyerData.phone || this.buyerData.phone.trim() === ''
+      ? 'Укажите телефон'
+      : '';
   }
-  public hasValidityPayment(): string | undefined {
-    if (!this.buyerData.payment) {
-      return 'Не выбран вид оплаты';
+  public hasValidityPayment(): string | '' {
+    return !this.buyerData.payment ? 'Не выбран вид оплаты' : '';
+  }
+
+  public hasValidityAll(): IBuyerValidationErrors {
+    const errors: IBuyerValidationErrors = {};
+
+    const emailError = this.hasValidityEmail();
+    if (emailError) {
+      errors.email = emailError;
     }
+
+    const addressError = this.hasValidityAddress();
+    if (addressError) {
+      errors.address = addressError;
+    }
+
+    const phoneError = this.hasValidityPhone();
+    if (phoneError) {
+      errors.phone = phoneError;
+    }
+
+    const paymentError = this.hasValidityPayment();
+    if (paymentError) {
+      errors.payment = paymentError;
+    }
+
+    return errors;
   }
   public clearBuyerData(): void {
     this.buyerData = {

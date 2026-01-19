@@ -1,7 +1,7 @@
 import { IProduct } from '../../types';
 export class Products {
   private cards: IProduct[] = [];
-  private card: Partial<IProduct> = {};
+  private card: IProduct | null = null;
 
   public setItems(items: IProduct[]): void {
     this.cards = items;
@@ -9,13 +9,13 @@ export class Products {
   public getItems(): IProduct[] {
     return [...this.cards];
   }
-  public getCard(id: string): IProduct | undefined {
+  public getCardId(id: string): IProduct | undefined {
     return this.cards.find((el) => el.id === id);
   }
   public setSaveProduct(product: IProduct): void {
     this.card = product;
   }
-  public getSaveProduct(): Partial<IProduct> {
+  public getSaveProduct(): IProduct | null {
     return this.card;
   }
 }

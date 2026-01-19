@@ -3,7 +3,7 @@ import { Products } from './components/Models/Products';
 import { apiProducts } from './utils/data';
 import { Basket } from './components/Models/Basket';
 import { Buyer } from './components/Models/Buyer';
-import { WebLarekApi } from './components/base/WebLarekApi';
+import { WebLarekApi } from './components/Models/Api/WebLarekApi';
 import { API_URL } from './utils/constants';
 import { Api } from './components/base/Api';
 
@@ -13,7 +13,7 @@ console.log('Массив товаров из каталога: ', productsModel
 
 console.log(
   'получение одного товара по его id ',
-  productsModel.getCard('854cef69-976d-4c2a-a18c-2aa45046c390')
+  productsModel.getCardId('854cef69-976d-4c2a-a18c-2aa45046c390')
 ); //проверка метода получение одного товара по его id
 productsModel.setSaveProduct(apiProducts.items[2]); //сохранение товара для подробного отображения
 console.log(
@@ -39,7 +39,7 @@ console.log('стоимость всех товаров', basketModel.getTotalPr
 console.log('количества товаров в корзине ', basketModel.getQuantityProducts()); //получение количества товаров в корзине
 console.log(
   'наличия товара в корзине по его id',
-  basketModel.isAvailability('c101ab44-ed99-4a54-990d-47aa2bb4e7d9')
+  basketModel.isAvailable('c101ab44-ed99-4a54-990d-47aa2bb4e7d9')
 ); //проверка наличия товара в корзине по его id, полученного в параметр метода.
 basketModel.clearBasket();
 //------------------------------------------------------//
@@ -53,14 +53,17 @@ console.log('получение всех данных покупателя', buy
 buyerModel.clearBuyerData(); //очистка данных покупателя
 console.log('получение всех данных покупателя', buyerModel.getBuyerData());
 console.log('валидация данных', buyerModel.hasValidityAddress());
+console.log(buyerModel.hasValidityAll());
 buyerModel.setBuyerAddress('Russia');
 console.log('валидация данных', buyerModel.hasValidityAddress());
 
 //--------------------------------------------//
 
-const apiModel = new Api(API_URL);
-const r = new WebLarekApi(apiModel);
-r.getProductList()
+const apiClient = new Api(API_URL);
+console.log(apiClient);
+const webLarekApi = new WebLarekApi(apiClient);
+webLarekApi
+  .getProductList()
   .then((products) => {
     productsModel.setItems(products);
     console.log(
@@ -86,7 +89,8 @@ r.getProductList()
       items: itemIds,
     };
 
-    r.createOrder(orderData)
+    webLarekApi
+      .createOrder(orderData)
       .then((result) => {
         console.log('Заказ успешно создан!');
         console.log('ID заказа:', result.id);

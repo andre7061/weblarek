@@ -26,7 +26,7 @@ export class Basket {
   public getQuantityProducts(): number {
     return this.products.length;
   }
-  public isAvailability(id: string): boolean {
+  public isAvailable(id: string): boolean {
     return this.products.some((el) => el.id === id);
   }
 }
