@@ -1,11 +1,18 @@
 export type ApiPostMethods = 'POST' | 'PUT' | 'DELETE';
 
+export type TCard = Partial<IProduct>;
+export type TCardCatalog = Pick<IProduct, 'image' | 'category'>;
+
+export interface ICardAction {
+  onClick: (event: MouseEvent) => void;
+}
+
 export interface IApi {
   get<T extends object>(uri: string): Promise<T>;
   post<T extends object>(
     uri: string,
     data: object,
-    method?: ApiPostMethods
+    method?: ApiPostMethods,
   ): Promise<T>;
 }
 
@@ -19,7 +26,7 @@ export interface IProduct {
 }
 
 export interface IBuyer {
-  payment: 'card' | 'cash';
+  payment: 'card' | 'cash' | '';
   address: string;
   email: string;
   phone: string;

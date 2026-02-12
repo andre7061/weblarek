@@ -1,23 +1,30 @@
 import { IBuyer, IBuyerValidationErrors } from '../../types';
+import { EventEmitter } from '../base/Events';
 
 export class Buyer {
   private buyerData: IBuyer = {
-    payment: 'card',
+    payment: '',
     address: '',
     email: '',
     phone: '',
   };
+  constructor(private events: EventEmitter) {}
+
   public setBuyerAddress(str: string): void {
     this.buyerData.address = str;
+    this.events.emit('buyer:changed');
   }
   public setBuyerEmail(str: string): void {
     this.buyerData.email = str;
+    this.events.emit('buyer:changed');
   }
   public setBuyerPhone(str: string): void {
     this.buyerData.phone = str;
+    this.events.emit('buyer:changed');
   }
-  public setBuyerPayment(payment: 'card' | 'cash'): void {
+  public setBuyerPayment(payment: 'card' | 'cash' | ''): void {
     this.buyerData.payment = payment;
+    this.events.emit('buyer:changed');
   }
   public getBuyerData(): IBuyer {
     return this.buyerData;
@@ -39,6 +46,14 @@ export class Buyer {
   }
   public hasValidityPayment(): string | '' {
     return !this.buyerData.payment ? 'Не выбран вид оплаты' : '';
+  }
+
+  public isFirstStepValid(): boolean {
+    return !this.hasValidityAddress() && !this.hasValidityPayment();
+  }
+
+  public isSecondStepValid(): boolean {
+    return !this.hasValidityEmail() && !this.hasValidityPhone();
   }
 
   public hasValidityAll(): IBuyerValidationErrors {
@@ -68,10 +83,11 @@ export class Buyer {
   }
   public clearBuyerData(): void {
     this.buyerData = {
-      payment: 'card',
+      payment: '',
       address: '',
       email: '',
       phone: '',
     };
+    this.events.emit('buyer:changed');
   }
 }
