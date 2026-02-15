@@ -12,11 +12,11 @@ import { CardCatalog } from './components/views/card/CardCatalog';
 import { Modal } from './components/views/Modal';
 import { CardPreview } from './components/views/card/CardPreview';
 import { BasketList } from './components/views/BasketList';
-import {  IOrder, IProduct } from './types/index';
+import { IOrder, IProduct } from './types/index';
 import { CardBasket } from './components/views/card/CardBasket';
 import { Gallery } from './components/views/Gallery';
-import { Order } from './components/views/Order';
-import { Contact } from './components/views/Contact';
+import { Order } from './components/views/form/Order';
+import { Contact } from './components/views/form/Contact';
 import { Success } from './components/views/Success';
 
 const events = new EventEmitter();
@@ -25,7 +25,6 @@ const basketModel = new Basket(events);
 const buyerModel = new Buyer(events);
 const apiClient = new Api(API_URL);
 const modal = new Modal(events, ensureElement('.modal'));
-const preview = new CardPreview(cloneTemplate('#card-preview'), events);
 const gallery = new Gallery(ensureElement('.gallery'));
 const basketList = new BasketList(events, cloneTemplate('#basket'));
 const headerBlock = new Header(events, ensureElement('header'));
@@ -46,7 +45,7 @@ larekApi
 events.on('products:changed', () => {
   const cards = productsModel.getItems().map((element) => {
     const card = new CardCatalog(cloneTemplate('#card-catalog'), {
-      onClick: () => productsModel.setSaveProduct(element),
+      onClick: () => events.emit('product:selected', element),
     });
     return card.render(element);
   });
@@ -61,6 +60,11 @@ events.on('product:selected', (el: IProduct) => {
       : isInBasket
         ? 'Удалить из корзины'
         : 'Купить';
+
+  const preview = new CardPreview(cloneTemplate('#card-preview'), {
+    onClick: () => events.emit('product:buttonClick', el),
+  });
+  
   modal.setContent(
     preview.render({
       ...el,
@@ -80,12 +84,20 @@ events.on('basket:changed', () => {
   headerBlock.counter = basketModel.getQuantityProducts();
 });
 
+events.on('basket:remove', (product: IProduct) => {
+  basketModel.removeProduct(product);
+  events.emit('basket:render');
+});
+
 events.on('basket:render', () => {
   const data = basketModel.getProduct().map((el, index) => {
-    return new CardBasket(cloneTemplate('#card-basket'), events).render({
+    return new CardBasket(cloneTemplate('#card-basket'), {
+      onClick: () => {
+        events.emit('basket:remove', el);
+      },
+    }).render({
       ...el,
       index: index + 1,
-      id: el.id,
     });
   });
   modal.setContent(
@@ -99,21 +111,9 @@ events.on('basket:render', () => {
 });
 
 events.on('product:buttonClick', (data: IProduct) => {
-  basketModel.isAvailable(data.id)
-    ? basketModel.removeProduct(data)
-    : basketModel.addProduct(data);
+  const isAvailable = basketModel.isAvailable(data.id);
+  isAvailable ? basketModel.removeProduct(data) : basketModel.addProduct(data);
   modal.close();
-});
-
-events.on('card:delete', (data: { id: string }) => {
-  const product = basketModel
-    .getProduct()
-    .find((element) => element.id === data.id);
-
-  if (product) {
-    basketModel.removeProduct(product);
-    events.emit('basket:render');
-  }
 });
 
 events.on('basket:order', () => {
@@ -140,7 +140,7 @@ events.on('buyer:changed', () => {
   order.title =
     buyerModel.hasValidityAddress() || buyerModel.hasValidityPayment() || '';
   order.disable = !buyerModel.isFirstStepValid();
-  contact.error =
+  contact.title =
     buyerModel.hasValidityEmail() || buyerModel.hasValidityPhone() || '';
   contact.disable = !buyerModel.isSecondStepValid();
 });
@@ -165,7 +165,6 @@ events.on('contact:submit', async () => {
     address: buyerModel.getBuyerData().address,
     email: buyerModel.getBuyerData().email,
     phone: buyerModel.getBuyerData().phone,
-
     total: basketModel.getTotalPrice(),
     items: basketModel.getProduct().map((item) => item.id),
   };
@@ -178,7 +177,7 @@ events.on('contact:submit', async () => {
     modal.setContent(success.render());
     modal.open();
   } catch (error) {
-    contact.error = 'Не удалось оформить заказ';
+    contact.title = 'Не удалось оформить заказ';
   }
 });
 events.on('success:close', () => {

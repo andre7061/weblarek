@@ -1,37 +1,29 @@
-import { IProduct, TCardCatalog } from '../../../types';
+import { ICardAction, IProduct, TCardCatalog } from '../../../types';
 import { ensureElement } from '../../../utils/utils';
-import { EventEmitter } from '../../base/Events';
+
 import { CardCatalog } from './CardCatalog';
 
 export class CardPreview extends CardCatalog {
   protected subTitle: HTMLElement;
   protected basketButton: HTMLButtonElement;
-  protected _id: string = '';
-  protected _product: IProduct | null = null;
-  constructor(
-    container: HTMLElement,
-    protected events: EventEmitter,
-  ) {
-    super(container);
+
+  constructor(container: HTMLElement, actions?: ICardAction) {
+    super(container, actions);
     this.subTitle = ensureElement('.card__text', this.container);
     this.basketButton = ensureElement(
       '.card__button',
       this.container,
     ) as HTMLButtonElement;
-    this.basketButton.addEventListener('click', () => {
-      this._product && events.emit('product:buttonClick', this._product);
-    });
-  }
-  set product(value: IProduct) {
-    this._product = value;
+    if (actions?.onClick) {
+      this.basketButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        actions.onClick?.(e);
+      });
+    }
   }
 
   set description(text: string) {
     this.subTitle.textContent = text;
-  }
-
-  set id(text: string) {
-    this._id = text;
   }
 
   set buttonText(text: string) {
@@ -57,12 +49,10 @@ export class CardPreview extends CardCatalog {
   ): HTMLElement {
     const result = super.render(data);
 
-    if (data?.description) {
-      this.description = data.description;
-    }
-    if (data?.product) {
-      this.product = data.product;
-    }
+    if (data?.description) this.description = data.description;
+    if (data?.buttonText) this.buttonText = data.buttonText;
+    if (data?.buttonDisabled !== undefined)
+      this.buttonDisabled = data.buttonDisabled;
 
     return result;
   }

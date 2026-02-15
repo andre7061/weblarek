@@ -24,11 +24,10 @@ export class Header extends Component<IHeader> {
     );
 
     this.basketButton.addEventListener('click', () => {
-      
       this.events.emit('basket:render');
     });
   }
   set counter(value: number) {
-    this.counterElement.textContent = value + '';
+    this.counterElement.textContent = String(value);
   }
 }
